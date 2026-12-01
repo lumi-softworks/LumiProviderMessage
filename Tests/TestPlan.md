@@ -2,10 +2,10 @@
 
 ## 包概述
 
-ProviderMessage 的实现包，包含 8 个主要类型；当前测试覆盖 62 条用例。
+ProviderMessage 的实现包，包含 8 个主要类型；当前测试覆盖 66 条用例。
 
 平台: macOS 14+, iOS 17+
-测试文件: 5 个，用例总数: 62
+测试文件: 5 个，用例总数: 66
 
 ## 公开 API
 
@@ -98,16 +98,18 @@ ProviderMessage 的实现包，包含 8 个主要类型；当前测试覆盖 62 
 | 62 | 综合 | 子代理委托事件仅凭 renderKind 也可识别 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `subagentDelegationDetectionByRenderKind` |
 | 63 | ProviderMessage | thinking 签名经 JSON 编解码往返保留（#287） | — | 执行该用例 | 断言成立 | P0 | ✅ 已覆盖 | `thinkingSignatureSurvivesCodableRoundTrip` |
 | 64 | ProviderMessage | 旧 JSON 缺失 thinking 签名时解码为 nil（#287） | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `legacyJSONWithoutSignatureDecodesToNil` |
+| 65 | 综合 | 推理强度时间线事件可识别且不回流 LLM | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `reasoningEffortChangedTimelineDetection` |
+| 66 | 综合 | 推理强度事件仅凭 renderKind 也可识别，off 为显式哨兵 | — | 执行该用例 | 断言成立 | P1 | ✅ 已覆盖 | `reasoningEffortChangedDetectionByRenderKind` |
 
-> 说明：全部 **62 条场景**已在本包 `swift test` 中实跑通过。
+> 说明：全部 **66 条场景**已在本包 `swift test` 中实跑通过。
 > 用例名与描述取自 `Tests/` 下的真实 `@Test` 声明，改动测试时须同步本表。
 
 ## 覆盖率统计
 
 - P0: 已覆盖 8 / 8
-- P1: 已覆盖 46 / 46
+- P1: 已覆盖 48 / 48
 - P2: 已覆盖 10 / 10
-- **合计: 64 / 64**（仅表示清单场景，非源码覆盖率）
+- **合计: 66 / 66**（仅表示清单场景，非源码覆盖率）
 
 ## 优先级说明
 

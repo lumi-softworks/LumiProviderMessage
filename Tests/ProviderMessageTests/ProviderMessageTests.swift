@@ -420,6 +420,49 @@ struct ProviderMessageTests {
         #expect(!MessageTimelineEvent.isModelSwitched(plain))
     }
 
+    @Test("推理强度时间线事件可识别且不回流 LLM")
+    func reasoningEffortChangedTimelineDetection() {
+        let conv = UUID()
+        let changed = Message(
+            conversationID: conv,
+            role: .system,
+            content: "推理强度：高 → 最高",
+            metadata: [
+                MessageTimelineEvent.metadataKey: MessageTimelineEvent.reasoningEffortChanged,
+                MessageTimelineEvent.reasoningEffortFromKey: "high",
+                MessageTimelineEvent.reasoningEffortToKey: "max",
+            ],
+            renderKind: MessageTimelineEvent.reasoningEffortChangedRenderKind
+        )
+
+        #expect(MessageTimelineEvent.isReasoningEffortChanged(changed))
+        #expect(MessageTimelineEvent.isTimelineEvent(changed))
+        #expect(changed.metadata[MessageTimelineEvent.reasoningEffortFromKey] == "high")
+        #expect(changed.metadata[MessageTimelineEvent.reasoningEffortToKey] == "max")
+        // 不应被其它时间线事件类型误判
+        #expect(!MessageTimelineEvent.isModelSwitched(changed))
+        #expect(!MessageTimelineEvent.isContextCompaction(changed))
+        #expect(!MessageTimelineEvent.isAgentLoopRetry(changed))
+    }
+
+    @Test("推理强度事件仅凭 renderKind 也可识别，off 以显式哨兵表示")
+    func reasoningEffortChangedDetectionByRenderKind() {
+        let conv = UUID()
+        let byRenderKind = Message(
+            conversationID: conv,
+            role: .system,
+            content: "推理强度已关闭",
+            metadata: [MessageTimelineEvent.reasoningEffortToKey: MessageTimelineEvent.reasoningEffortOff],
+            renderKind: MessageTimelineEvent.reasoningEffortChangedRenderKind
+        )
+        let plain = Message(conversationID: conv, role: .system, content: "普通系统消息")
+
+        #expect(MessageTimelineEvent.isReasoningEffortChanged(byRenderKind))
+        #expect(!MessageTimelineEvent.isReasoningEffortChanged(plain))
+        #expect(byRenderKind.metadata[MessageTimelineEvent.reasoningEffortToKey] == "off")
+        #expect(!MessageTimelineEvent.isModelSwitched(byRenderKind))
+    }
+
     @Test("isActualContextCompaction requires the actual marker")
     func actualCompactionRequiresMarker() {
         let conv = UUID()

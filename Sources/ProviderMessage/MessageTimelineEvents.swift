@@ -33,6 +33,18 @@ public enum MessageTimelineEvent {
     public static let modelSwitchedToProviderIDKey = "modelSwitchedToProviderID"
     /// 切换后的模型名。
     public static let modelSwitchedToModelNameKey = "modelSwitchedToModelName"
+    /// 用户中途调整推理强度的结构化时间线事件。
+    ///
+    /// 该消息把「从哪个强度切到了哪个强度」呈现给用户，只用于界面时间线，
+    /// 不应进入后续 LLM 上下文。
+    public static let reasoningEffortChanged = "reasoning-effort-changed"
+    public static let reasoningEffortChangedRenderKind = "reasoning-effort-changed"
+    /// 调整前的强度原始码。
+    public static let reasoningEffortFromKey = "reasoningEffortFrom"
+    /// 调整后的强度原始码。
+    public static let reasoningEffortToKey = "reasoningEffortTo"
+    /// 「关闭推理」的显式哨兵值，让 off 与 off 之间的语义可表达。
+    public static let reasoningEffortOff = "off"
     /// App Store Connect 提交审核的结构化时间线事件。
     ///
     /// 该消息把「即将提交的版本 / Build / 平台 / 状态 / 本地化」显式呈现给用户，
@@ -140,6 +152,12 @@ public enum MessageTimelineEvent {
             || message.metadata[metadataKey] == modelSwitched
     }
 
+    /// 是否属于「用户中途调整推理强度」的结构化时间线事件。
+    public static func isReasoningEffortChanged(_ message: Message) -> Bool {
+        message.renderKind == reasoningEffortChangedRenderKind
+            || message.metadata[metadataKey] == reasoningEffortChanged
+    }
+
     /// 是否属于 Finder 插件的卡片时间线事件。
     public static func isFinder(_ message: Message) -> Bool {
         message.renderKind == finderRenderKind
@@ -177,6 +195,7 @@ public enum MessageTimelineEvent {
             || isGoalTaskContinuation(message)
             || isAppStoreSubmission(message)
             || isModelSwitched(message)
+            || isReasoningEffortChanged(message)
             || isFinder(message)
             || isHTMLCanvas(message)
             || isDiskSpeed(message)
